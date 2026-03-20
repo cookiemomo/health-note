@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小花健康小日記</title>
+    <style>
+        body { background-color: #fff5f7; font-family: "Microsoft JhengHei", sans-serif; display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; width: 100%; max-width: 360px; padding: 25px; border-radius: 30px; box-shadow: 0 10px 20px rgba(255,182,193,0.3); border: 4px solid #ffdae0; text-align: center; }
+        h2 { color: #ff8b94; font-size: 22px; margin-bottom: 20px; }
+        .input-group { text-align: left; margin-bottom: 20px; }
+        label { font-weight: bold; color: #777; display: block; margin-bottom: 8px; }
+        input[type="text"] { width: 100%; padding: 12px; border-radius: 15px; border: 2px solid #ffe4e1; box-sizing: border-box; outline: none; }
+        .item-list { display: flex; flex-direction: column; gap: 10px; }
+        .item { display: flex; align-items: center; padding: 12px; background: #fffafa; border: 2px solid #fff; border-radius: 15px; cursor: pointer; transition: 0.2s; }
+        .item.active { border-color: #ff8b94; background: #fff0f1; }
+        .item input { margin-right: 15px; transform: scale(1.2); accent-color: #ff8b94; }
+        button { width: 100%; padding: 15px; background: #ff8b94; color: white; border: none; border-radius: 50px; font-size: 18px; font-weight: bold; box-shadow: 0 4px 10px rgba(255,139,148,0.4); cursor: pointer; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>🌸 今日健康紀錄</h2>
+    <div class="input-group">
+        <label>姓名 (ID)</label>
+        <input type="text" id="name" placeholder="請輸入姓名...">
+    </div>
+    <div class="input-group">
+        <label>今日挑戰 (勾選即為 1)</label>
+        <div class="item-list">
+            <label class="item"><input type="checkbox" id="acupressure"> 🖐 穴位按摩</label>
+            <label class="item"><input type="checkbox" id="diet"> 🥗 飲食控制</label>
+            <label class="item"><input type="checkbox" id="mask"> 😷 有戴口罩</label>
+            <label class="item"><input type="checkbox" id="exercise"> 🏃 有運動</label>
+            <label class="item"><input type="checkbox" id="env"> 🧹 清潔環境</label>
+        </div>
+    </div>
+    <button onclick="submit()">送出紀錄 ✨</button>
+</div>
+
+<script>
+    // 讓點選框框也能選中
+    document.querySelectorAll('.item').forEach(el => {
+        const cb = el.querySelector('input');
+        el.addEventListener('click', (e) => {
+            if(e.target !== cb) cb.checked = !cb.checked;
+            el.classList.toggle('active', cb.checked);
+        });
+    });
+
+    async function submit() {
+        const name = document.getElementById('name').value;
+        if(!name) return alert("要寫名字喔～ 🌸");
+
+        const payload = {
+            name: name,
+            acupressure: document.getElementById('acupressure').checked ? 1 : 0,
+            diet: document.getElementById('diet').checked ? 1 : 0,
+            mask: document.getElementById('mask').checked ? 1 : 0,
+            exercise: document.getElementById('exercise').checked ? 1 : 0,
+            env: document.getElementById('env').checked ? 1 : 0
+        };
+
+        // ⚠️ 這裡貼上您剛才從部署得到的 URL
+        const GAS_URL = "在此貼上網址";
+
+        try {
+            await fetch(GAS_URL, {
+                method: "POST",
+                mode: "no-cors",
+                body: JSON.stringify(payload)
+            });
+            alert("紀錄成功！✨");
+            location.reload();
+        } catch(e) {
+            alert("已嘗試送出！✨");
+        }
+    }
+</script>
+</body>
+</html>
